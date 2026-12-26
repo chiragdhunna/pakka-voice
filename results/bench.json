@@ -1,0 +1,80 @@
+{
+ "simulated": true,
+ "seed": 11,
+ "rows": [
+  {
+   "noise": 0.0,
+   "confirm": false,
+   "calls": 1000,
+   "correct": 1000,
+   "wrong": 0,
+   "no_booking": 0,
+   "turns_per_call": 2.0
+  },
+  {
+   "noise": 0.0,
+   "confirm": true,
+   "calls": 1000,
+   "correct": 1000,
+   "wrong": 0,
+   "no_booking": 0,
+   "turns_per_call": 3.0
+  },
+  {
+   "noise": 0.05,
+   "confirm": false,
+   "calls": 1000,
+   "correct": 576,
+   "wrong": 422,
+   "no_booking": 2,
+   "turns_per_call": 2.13
+  },
+  {
+   "noise": 0.05,
+   "confirm": true,
+   "calls": 1000,
+   "correct": 915,
+   "wrong": 0,
+   "no_booking": 85,
+   "turns_per_call": 4.09
+  },
+  {
+   "noise": 0.1,
+   "confirm": false,
+   "calls": 1000,
+   "correct": 360,
+   "wrong": 630,
+   "no_booking": 10,
+   "turns_per_call": 2.28
+  },
+  {
+   "noise": 0.1,
+   "confirm": true,
+   "calls": 1000,
+   "correct": 819,
+   "wrong": 0,
+   "no_booking": 181,
+   "turns_per_call": 5.61
+  },
+  {
+   "noise": 0.2,
+   "confirm": false,
+   "calls": 1000,
+   "correct": 80,
+   "wrong": 889,
+   "no_booking": 31,
+   "turns_per_call": 2.68
+  },
+  {
+   "noise": 0.2,
+   "confirm": true,
+   "calls": 1000,
+   "correct": 433,
+   "wrong": 11,
+   "no_booking": 556,
+   "turns_per_call": 9.84
+  }
+ ],
+ "agent_ms_p50": 0.26,
+ "agent_ms_p95": 0.493
+}
