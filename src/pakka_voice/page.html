@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-IN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pakka Voice</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a17);--ink:light-dark(#10211c,#eaf4ef);--mute:light-dark(#4d635b,#9db5ab);--field:#0b5d4b;--on:#fff;--pop:#ffd23f;--line:light-dark(#d5dfda,#2a3d36)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Mukta","Nirmala UI",system-ui,sans-serif;display:grid;grid-template-columns:minmax(300px,2fr) minmax(0,3fr)}
+aside{background:var(--field);color:var(--on);padding:40px 32px;display:flex;flex-direction:column;gap:24px}
+h1{font-size:40px;line-height:1.05;margin:0;font-weight:700}aside p{margin:0;max-width:34ch}
+dl{margin:0;display:grid;gap:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #ffffff40}
+dt{opacity:.85}dd{margin:0;font-weight:700;text-align:right}
+#gate{margin-top:auto;padding:16px 20px;background:#ffffff1f;font-weight:600}#gate.wait{background:var(--pop);color:#231a00}
+main{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#log{flex:1;overflow:auto;padding:40px 32px 16px;display:flex;flex-direction:column;gap:12px}
+#log p{margin:0;padding:12px 16px;max-width:52ch;border-radius:4px 18px 18px;background:light-dark(#eef4f1,#1b2a25);overflow-wrap:anywhere}
+#log p.me{align-self:flex-end;background:var(--field);color:#fff;border-radius:18px 4px 18px 18px}
+#log p.done{background:var(--pop);color:#231a00;font-weight:600}
+form{display:flex;gap:8px;padding:16px 32px 32px}input{flex:1;font:inherit;padding:12px 16px;border:1px solid var(--line);border-radius:24px;background:transparent;color:inherit}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--field);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:inherit;border:1px solid var(--line)}button.rec{background:#c42b1c;color:#fff}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+@media(max-width:760px){html,body{height:auto}body{grid-template-columns:minmax(0,1fr)}aside{padding:24px 20px;gap:16px}main{height:70vh}#log,form{padding-inline:20px}form{flex-wrap:wrap}input{flex-basis:100%}}
+</style>
+<aside>
+  <h1>Pakka Voice</h1>
+  <p>Speak or type in Hinglish. Nothing is booked until you say yes to the exact details.</p>
+  <dl id="slots"></dl>
+  <div id="gate" role="status">Nothing booked yet</div>
+</aside>
+<main>
+  <div id="log" aria-live="polite"></div>
+  <form id="form">
+    <input id="text" aria-label="Your message" autocomplete="off" placeholder="kal saade teen baje dentist se milna hai">
+    <button>Send</button><button type="button" class="alt" id="mic">Hold a call</button><button type="button" class="alt" id="again">New call</button>
+  </form>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);let key,recorder;
+const say=(text,cls='')=>{const p=document.createElement('p');p.textContent=text;p.className=cls;$('log').append(p);p.scrollIntoView({block:'end'})};
+const speak=text=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';speechSynthesis.speak(u)};
+const show=s=>{$('slots').replaceChildren(...[['Doctor',s.doctor],['Day',s.day],['Time',s.time],['Mobile',s.phone]].map(([k,v])=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=k;x.textContent=v||'Not heard yet';d.append(t,x);return d}));
+$('gate').className=s.waiting_for_yes?'wait':'';$('gate').textContent=s.waiting_for_yes?'Waiting for a clear yes':s.done?'Call finished':'Nothing booked yet'};
+const post=async(url,body)=>{const r=await fetch(url,{method:'POST',body});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const answer=(j,voice)=>{if(voice)say(j.heard||'(silence)','me');say(j.text,j.action?'done':'');show(j.state);if(voice)speak(j.text)};
+const start=async()=>{$('log').replaceChildren();const j=await post('/api/start');key=j.session;answer(j)};
+$('form').onsubmit=async e=>{e.preventDefault();const t=$('text').value.trim();if(!t)return;$('text').value='';say(t,'me');try{answer(await post('/api/say',JSON.stringify({session:key,text:t})))}catch(x){say(x.message)}};
+$('again').onclick=start;
+$('mic').textContent='Speak';
+$('mic').onclick=async()=>{if(recorder){recorder.stop();return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const parts=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>parts.push(e.data);recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());recorder=null;$('mic').className='alt';$('mic').textContent='Speak';try{answer(await post('/api/audio/'+key,new Blob(parts)),true)}catch(x){say(x.message)}};recorder.start();$('mic').className='rec';$('mic').textContent='Stop'}catch(x){say('Microphone is not available: '+x.message)}};
+start();
+}
+</script>
+</html>
